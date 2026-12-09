@@ -9,49 +9,6 @@ if (tg) {
 const TG_USER   = tg?.initDataUnsafe?.user;
 const USER_NAME = TG_USER?.first_name?.toUpperCase() || 'АГЕНТ';
 
-// ── Конфиг администратора (заполни после создания бота) ──────────
-const ADMIN_CONFIG = {
-  BOT_TOKEN:     '8821995930:AAEc-jijNmI6-LkM7Ln0GAjmTq4CLRaxONQ',
-  ADMIN_CHAT_ID: '8697914151',
-};
-
-// ── Отправка уведомления админу через Bot API ────────────────────
-async function notifyAdmin(email) {
-  const user        = TG_USER;
-  const tgId        = user?.id        || '—';
-  const firstName   = user?.first_name || '—';
-  const lastName    = user?.last_name  || '';
-  const username    = user?.username   ? `@${user.username}` : '—';
-  const psychotype  = localStorage.getItem('sa_psychotype') || '—';
-  const now         = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' });
-
-  const text =
-    `🆕 *НОВАЯ РЕГИСТРАЦИЯ — SYNDICATE ARENA*\n\n` +
-    `👤 Имя: ${firstName} ${lastName}\n` +
-    `🔗 Username: ${username}\n` +
-    `🆔 Telegram ID: \`${tgId}\`\n` +
-    `📧 Email: \`${email}\`\n` +
-    `🧠 Психотип: *${psychotype}*\n` +
-    `📅 Время: ${now} МСК`;
-
-  try {
-    await fetch(
-      `https://api.telegram.org/bot${ADMIN_CONFIG.BOT_TOKEN}/sendMessage`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id:    ADMIN_CONFIG.ADMIN_CHAT_ID,
-          text:       text,
-          parse_mode: 'Markdown',
-        }),
-      }
-    );
-  } catch (e) {
-    console.warn('Admin notify failed:', e);
-  }
-}
-
 // ════════════════════════════════════════════
 //  ЭКРАН 1: КАЛИБРОВКА
 // ════════════════════════════════════════════
@@ -275,7 +232,7 @@ inputId.addEventListener('input', () => {
   if (val.length > 0) inputId.classList.add(validateEmail(val) ? 'valid' : 'invalid');
 });
 
-btnVerify.addEventListener('click', async () => {
+btnVerify.addEventListener('click', () => {
   const val = inputId.value.trim();
   if (!validateEmail(val)) {
     showState('error');
@@ -284,11 +241,6 @@ btnVerify.addEventListener('click', async () => {
     shake(inputId);
     return;
   }
-  showState('checking');
-  btnVerify.disabled = true;
-
-  await notifyAdmin(val);
-
   showState('success');
   inputId.classList.remove('invalid');
   inputId.classList.add('valid');
